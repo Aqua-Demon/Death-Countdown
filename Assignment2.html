@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Death Countdown</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #200000 0%, #400000 100%);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #600000;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #ff3f3f;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            font-family: 'Palatino Linotype', 'Book Antiqua', serif;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        .reaper-img {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            background: linear-gradient(45deg, #300000 0%, #500000 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #600000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+        
+        .reaper-img i {
+            font-size: 80px;
+            color: #ddd;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+        
+        .countdown-container {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .time-unit {
+            background: linear-gradient(to bottom, #222 0%, #111 100%);
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 90px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+        
+        .time-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff5252;
+            text-shadow: 0 0 8px rgba(255, 82, 82, 0.4);
+        }
+        
+        .time-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(to bottom, #500000 0%, #300000 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to bottom, #600000 0%, #400000 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .music-controls {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+        
+        .music-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #ff5252;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff5252;
+            cursor: pointer;
+        }
+        
+        .customization {
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        
+        .customization-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #ff5252;
+        }
+        
+        .date-input {
+            padding: 10px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 5px;
+            color: #fff;
+            width: 200px;
+            margin-right: 10px;
+        }
+        
+        .lifestyle-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(40, 40, 40, 0.7);
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+        
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 5px;
+            color: #fff;
+        }
+        
+        .form-group select {
+            cursor: pointer;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .form-section-title {
+            color: #ff5252;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        /* Grim Reaper and User Visualization */
+        .reaper-visualization {
+            padding: 40px 20px;
+            background: rgba(10, 10, 10, 0.9);
+            border-top: 1px solid #333;
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+        
+        .path {
+            position: absolute;
+            top: 70%;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(to right, #333, #600, #333);
+            transform: translateY(-50%);
+        }
+        
+        .path::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: rgba(80, 0, 0, 0.2);
+            transform: translateY(-50%);
+            border-radius: 50%;
+            filter: blur(5px);
+        }
+        
+        .reaper-end {
+            position: absolute;
+            right: 10%;
+            top: 70%;
+            transform: translate(50%, -50%);
+            z-index: 5;
+        }
+        
+        .reaper-figure {
+            font-size: 60px;
+            color: #222;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            filter: drop-shadow(0 0 5px black);
+            animation: reaperGlow 3s infinite alternate;
+        }
+        
+        .user-figure {
+            position: absolute;
+            left: 10%;
+            top: 70%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            transition: left 1s ease-out;
+        }
+        
+        .user-icon {
+            font-size: 40px;
+            color: #4a8;
+            text-shadow: 0 0 10px rgba(100, 200, 100, 0.7);
+            filter: drop-shadow(0 0 5px black);
+        }
+        
+        .quote {
+            font-style: italic;
+            margin: 25px 0;
+            padding: 15px;
+            border-left: 4px solid #600000;
+            background: rgba(40, 40, 40, 0.5);
+            text-align: center;
+            color: #bbb;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #333;
+            background: rgba(20, 20, 20, 0.8);
+        }
+        
+        @media (max-width: 600px) {
+            .countdown {
+                flex-wrap: wrap;
+            }
+            
+            .time-unit {
+                min-width: 70px;
+                padding: 15px 10px;
+            }
+            
+            .time-value {
+                font-size: 2rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+            
+            .reaper-figure {
+                font-size: 40px;
+            }
+            
+            .user-icon {
+                font-size: 30px;
+            }
+            
+            .reaper-visualization {
+                height: 200px;
+            }
+        }
+        
+        /* Animation for the reaper icon */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .reaper-img {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        /* Reaper glow animation */
+        @keyframes reaperGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            }
+            100% {
+                text-shadow: 0 0 20px rgba(255, 0, 0, 0.9), 0 0 30px rgba(255, 0, 0, 0.7);
+            }
+        }
+        
+        /* Floating particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 50, 50, 0.2);
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Death Countdown</h1>
+            <p class="subtitle">Your time is limited... use it wisely</p>
+            
+            <div class="reaper-img">
+                <i class="fas fa-skull-crossbones"></i>
+            </div>
+        </div>
+        
+        <div class="countdown-container">
+            <h2>Time Until Your Predicted Departure</h2>
+            
+            <div class="countdown">
+                <div class="time-unit">
+                    <div class="time-value" id="years">00</div>
+                    <div class="time-label">Years</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-value" id="days">00</div>
+                    <div class="time-label">Days</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-value" id="hours">00</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-value" id="minutes">00</div>
+                    <div class="time-label">Minutes</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-value" id="seconds">00</div>
+                    <div class="time-label">Seconds</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="startBtn">
+                    <i class="fas fa-play"></i> Start
+                </button>
+                <button class="btn" id="pauseBtn">
+                    <i class="fas fa-pause"></i> Pause
+                </button>
+                <button class="btn" id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+        </div>
+        
+        <div class="customization">
+            <h3 class="customization-title">Customize Your Countdown</h3>
+            <p>Enter your birthdate for a personalized prediction:</p>
+            <div style="margin-top: 15px;">
+                <input type="date" class="date-input" id="birthdate">
+                <button class="btn" id="setDateBtn">
+                    <i class="fas fa-calendar-alt"></i> Set Date
+                </button>
+            </div>
+            
+            <div class="lifestyle-form">
+                <h3 class="customization-title">Lifestyle Assessment</h3>
+                <p>Your lifestyle choices affect your predicted lifespan</p>
+                
+                <div class="form-section">
+                    <h4 class="form-section-title">Health Factors</h4>
+                    <div class="form-group">
+                        <label for="diet">Diet Quality:</label>
+                        <select id="diet">
+                            <option value="5">Excellent (Mostly plant-based, balanced)</option>
+                            <option value="3" selected>Good (Mixed diet with some processed foods)</option>
+                            <option value="0">Poor (Mostly processed foods, high sugar/fat)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="exercise">Exercise Frequency:</label>
+                        <select id="exercise">
+                            <option value="5">Daily (1+ hours of moderate activity)</option>
+                            <option value="3" selected>Regular (3-5 times per week)</option>
+                            <option value="0">Sedentary (Little to no exercise)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="smoking">Smoking Status:</label>
+                        <select id="smoking">
+                            <option value="5">Never smoked</option>
+                            <option value="3">Former smoker</option>
+                            <option value="0">Current smoker</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h4 class="form-section-title">Lifestyle Factors</h4>
+                    <div class="form-group">
+                        <label for="alcohol">Alcohol Consumption:</label>
+                        <select id="alcohol">
+                            <option value="5">None or minimal</option>
+                            <option value="3" selected>Moderate (1-7 drinks/week)</option>
+                            <option value="0">Heavy (8+ drinks/week)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sleep">Sleep Quality:</label>
+                        <select id="sleep">
+                            <option value="5">Excellent (7-9 hours, restful)</option>
+                            <option value="3" selected>Fair (6-7 hours, sometimes disturbed)</option>
+                            <option value="0">Poor (Less than 6 hours, often disturbed)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stress">Stress Level:</label>
+                        <select id="stress">
+                            <option value="5">Low (Rarely feel stressed)</option>
+                            <option value="3" selected>Moderate (Occasional stress)</option>
+                            <option value="0">High (Frequent or constant stress)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h4 class="form-section-title">Medical Factors</h4>
+                    <div class="form-group">
+                        <label for="familyHistory">Family Longevity:</label>
+                        <select id="familyHistory">
+                            <option value="5">Parents lived beyond 85</option>
+                            <option value="3" selected>Parents lived to 75-85</option>
+                            <option value="0">Parents died before 75</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="healthConditions">Existing Health Conditions:</label>
+                        <select id="healthConditions">
+                            <option value="5">None</option>
+                            <option value="3" selected>Minor conditions</option>
+                            <option value="0">Major chronic conditions</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn" id="calculateLifestyleBtn" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-calculator"></i> Calculate My Lifespan Based on Lifestyle
+                </button>
+            </div>
+        </div>
+        
+        <!-- Grim Reaper and User Visualization -->
+        <div class="reaper-visualization">
+            <div class="path"></div>
+            <div class="reaper-end">
+                <div class="reaper-figure">
+                    <i class="fas fa-skull"></i>
+                </div>
+            </div>
+            <div class="user-figure" id="user-figure">
+                <div class="user-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="music-controls">
+            <h3 class="music-title">Atmospheric Sound</h3>
+            <div class="controls">
+                <button class="btn" id="playMusicBtn">
+                    <i class="fas fa-play"></i> Play Music
+                </button>
+                <button class="btn" id="stopMusicBtn">
+                    <i class="fas fa-stop"></i> Stop Music
+                </button>
+            </div>
+            <div class="volume-control">
+                <i class="fas fa-volume-down"></i>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </div>
+        
+        <div class="quote">
+            "It is not that we have so little time but that we lose so much. The life we receive is not short but we make it so; we are not ill provided but use what we have wastefully." - Seneca
+        </div>
+        
+        <div class="footer">
+            <p>This is a philosophical contemplation tool, not an actual prediction device.</p>
+            <p>© 2025 Death Countdown | Made with <i class="fas fa-heart" style="color: #ff5252;"></i></p>
+        </div>
+    </div>
+    
+    <audio id="ambience" loop>
+        <source src="WhatsApp Audio 2025-08-30 at 12.45.42_119e8fd3.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Variables
+        let targetDate = new Date();
+        let birthDate = new Date();
+        let countdownInterval;
+        let isRunning = false;
+        const audio = document.getElementById('ambience');
+        let audioPlaying = false;
+        let baseYears = 70; // Base life expectancy
+        
+        // Set target date based on calculated life expectancy
+        function setTargetDate() {
+            const birthdateInput = document.getElementById('birthdate').value;
+            if (birthdateInput) {
+                birthDate = new Date(birthdateInput);
+                targetDate = new Date(birthDate.getFullYear() + baseYears, birthDate.getMonth(), birthDate.getDate());
+            } else {
+                targetDate = new Date();
+                targetDate.setFullYear(targetDate.getFullYear() + 25);
+            }
+            resetCountdown();
+            updateUserPosition();
+        }
+        
+        // Calculate lifespan based on lifestyle factors
+        function calculateLifespan() {
+            // Get values from lifestyle form
+            const diet = parseInt(document.getElementById('diet').value);
+            const exercise = parseInt(document.getElementById('exercise').value);
+            const smoking = parseInt(document.getElementById('smoking').value);
+            const alcohol = parseInt(document.getElementById('alcohol').value);
+            const sleep = parseInt(document.getElementById('sleep').value);
+            const stress = parseInt(document.getElementById('stress').value);
+            const familyHistory = parseInt(document.getElementById('familyHistory').value);
+            const healthConditions = parseInt(document.getElementById('healthConditions').value);
+            
+            // Calculate lifestyle score (0-40 possible)
+            const lifestyleScore = diet + exercise + smoking + alcohol + sleep + stress + familyHistory + healthConditions;
+            
+            // Convert score to years (0-20 years modification)
+            const yearsModification = Math.round((lifestyleScore / 40) * 20);
+            
+            // Update base years
+            baseYears = 70 + yearsModification;
+            
+            // Update target date
+            const birthdateInput = document.getElementById('birthdate').value;
+            if (birthdateInput) {
+                birthDate = new Date(birthdateInput);
+                targetDate = new Date(birthDate.getFullYear() + baseYears, birthDate.getMonth(), birthDate.getDate());
+                
+                // Show result to user
+                alert(`Based on your lifestyle assessment, your predicted lifespan is ${baseYears} years.\nThis is ${yearsModification} years ${yearsModification >= 0 ? 'more' : 'less'} than the average.`);
+                
+                resetCountdown();
+                updateUserPosition();
+            } else {
+                alert("Please enter your birthdate first.");
+            }
+        }
+        
+        // Update user position in the visualization
+        function updateUserPosition() {
+            const now = new Date();
+            const totalLife = targetDate - birthDate;
+            const lifeLived = now - birthDate;
+            const lifePercentage = (lifeLived / totalLife) * 100;
+            
+            // Cap at 100%
+            const displayPercentage = Math.min(100, lifePercentage);
+            
+            // Calculate position (10% to 90% of the path)
+            const userPosition = 10 + (displayPercentage * 0.8);
+            document.getElementById('user-figure').style.left = `${userPosition}%`;
+        }
+        
+        // Update countdown display
+        function updateCountdown() {
+            const now = new Date();
+            const difference = targetDate - now;
+            
+            if (difference <= 0) {
+                clearInterval(countdownInterval);
+                document.getElementById('years').textContent = "00";
+                document.getElementById('days').textContent = "00";
+                document.getElementById('hours').textContent = "00";
+                document.getElementById('minutes').textContent = "00";
+                document.getElementById('seconds').textContent = "00";
+                document.getElementById('user-figure').style.left = '90%';
+                return;
+            }
+            
+            const years = Math.floor(difference / (1000 * 60 * 60 * 24 * 365));
+            const days = Math.floor((difference % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+            
+            document.getElementById('years').textContent = padZero(years);
+            document.getElementById('days').textContent = padZero(days);
+            document.getElementById('hours').textContent = padZero(hours);
+            document.getElementById('minutes').textContent = padZero(minutes);
+            document.getElementById('seconds').textContent = padZero(seconds);
+            
+            updateUserPosition();
+        }
+        
+        // Pad single digit numbers with leading zero
+        function padZero(num) {
+            return num.toString().padStart(2, '0');
+        }
+        
+        // Start the countdown
+        function startCountdown() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+        
+        // Pause the countdown
+        function pauseCountdown() {
+            clearInterval(countdownInterval);
+            isRunning = false;
+        }
+        
+        // Reset the countdown
+        function resetCountdown() {
+            clearInterval(countdownInterval);
+            isRunning = false;
+            updateCountdown();
+        }
+        
+        // Set audio volume
+        function setVolume() {
+            audio.volume = document.getElementById('volumeSlider').value;
+        }
+        
+        // Create background particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 5 + 2;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Initialize
+        window.onload = function() {
+            setTargetDate();
+            createParticles();
+            
+            // Set up event listeners
+            document.getElementById('startBtn').addEventListener('click', startCountdown);
+            document.getElementById('pauseBtn').addEventListener('click', pauseCountdown);
+            document.getElementById('resetBtn').addEventListener('click', resetCountdown);
+            document.getElementById('playMusicBtn').addEventListener('click', () => {
+                audio.play();
+                audioPlaying = true;
+            });
+            document.getElementById('stopMusicBtn').addEventListener('click', () => {
+                audio.pause();
+                audioPlaying = false;
+            });
+            document.getElementById('volumeSlider').addEventListener('input', setVolume);
+            document.getElementById('setDateBtn').addEventListener('click', setTargetDate);
+            document.getElementById('calculateLifestyleBtn').addEventListener('click', calculateLifespan);
+            
+            // Set initial volume
+            setVolume();
+        };
+    </script>
+</body>
+</html>
